@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Workout</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Workout">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F6F5F1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121615" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <button id="prevBtn" class="icon-btn" type="button" aria-label="Previous week">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="title-wrap">
+      <h1 id="weekTitle">Week of</h1>
+      <button id="todayBtn" class="today-btn" type="button" hidden>This week</button>
+    </div>
+    <button id="nextBtn" class="icon-btn" type="button" aria-label="Next week">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button id="gearBtn" class="icon-btn gear" type="button" aria-label="Settings">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13M3.5 14h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7.5" cy="6" r="2" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/><circle cx="12.5" cy="14" r="2" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+  </header>
+
+  <main id="days"></main>
+
+  <div id="settings" class="sheet-bg" hidden>
+    <div class="sheet" role="dialog" aria-label="Settings">
+      <div class="sheet-head">
+        <span>Settings</span>
+        <button id="closeSettings" class="link-btn" type="button">Done</button>
+      </div>
+      <label class="setting">
+        <span>
+          <span class="setting-name">Fourth sets</span>
+          <span class="setting-help">Exercises marked for it go from 3 to 4 sets, starting this week.</span>
+        </span>
+        <input id="fourthToggle" type="checkbox" class="switch">
+      </label>
+      <button id="exportBtn" class="setting-btn" type="button">Export backup</button>
+      <button id="importBtn" class="setting-btn" type="button">Import backup</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+      <p class="setting-help foot">Your data is saved only on this phone. Export a backup about once a month.</p>
+    </div>
+  </div>
+
+  <script src="plan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
