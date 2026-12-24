@@ -126,7 +126,7 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 12px 0; }
 
 /* exercises */
 .ex {
-  display: grid; grid-template-columns: 18px 1fr 64px 40px; align-items: center; column-gap: 8px;
+  display: grid; grid-template-columns: 18px 1fr 92px 40px; align-items: center; column-gap: 8px;
   padding: 9px 0; border-bottom: 0.5px solid var(--line);
 }
 .ex:last-child { border-bottom: 0; }
@@ -192,3 +192,16 @@ main { max-width: 640px; margin: 0 auto; padding: 12px 12px 0; }
 .foldable.collapsed .fold-body { display: none; }
 .foldable.collapsed .section-title { border-bottom-color: transparent; }
 .hold-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+/* weight + reps boxes */
+.nums { display: flex; flex-direction: column; gap: 6px; }
+.num-wrap { display: flex; align-items: center; gap: 4px; }
+.num {
+  width: 56px; height: 32px; border-radius: 8px; border: 0.5px solid var(--line); background: var(--input-bg);
+  color: var(--text); text-align: center; font-family: inherit;
+  font-size: 16px; /* keeps iPhone from zooming in */
+  font-weight: 500; font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; outline: none; padding: 0;
+}
+.num:focus { border-color: var(--accent); }
+.num.prefill { color: var(--faint); }
+.num-unit { font-size: 11px; color: var(--faint); }

@@ -8,13 +8,14 @@
   var DAYFULL = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   // ---------- storage ----------
-  function emptyData() { return { weights: {}, checks: {}, settings: { fourthPeriods: [] } }; }
+  function emptyData() { return { weights: {}, reps: {}, checks: {}, settings: { fourthPeriods: [] } }; }
   function load() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return emptyData();
       var d = JSON.parse(raw);
       d.weights = d.weights || {};
+      d.reps = d.reps || {};
       d.checks = d.checks || {};
       d.settings = d.settings || {};
       d.settings.fourthPeriods = d.settings.fourthPeriods || [];
@@ -69,16 +70,17 @@
 
   // ---------- weights ----------
   function wKey(week, dayId, exId) { return week + "|" + dayId + "|" + exId; }
-  function priorWeight(week, dayId, exId) {
+  function priorValue(map, week, dayId, exId) {
     var suffix = "|" + dayId + "|" + exId, best = null, bestWeek = "";
-    for (var k in data.weights) {
+    for (var k in map) {
       if (k.slice(-suffix.length) === suffix) {
         var wk = k.slice(0, 10);
-        if (wk < week && wk > bestWeek && data.weights[k] !== "") { bestWeek = wk; best = data.weights[k]; }
+        if (wk < week && wk > bestWeek && map[k] !== "") { bestWeek = wk; best = map[k]; }
       }
     }
     return best;
   }
+  function priorWeight(week, dayId, exId) { return priorValue(data.weights, week, dayId, exId); }
   function cKey(week, dayId, itemId) { return week + "|" + dayId + "|" + itemId; }
 
   // ---------- render ----------
@@ -208,7 +210,7 @@
     ], week, day.id));
 
     // Workout
-    var wo = section("Workout", "lb");
+    var wo = section("Workout");
     var four = fourthOn(week);
     day.exercises.forEach(function (ex, i) {
       var row = el("div", "ex");
@@ -227,35 +229,49 @@
       mid.appendChild(el("div", "ex-note", ex.note));
       row.appendChild(mid);
 
-      var input = el("input", "weight");
-      input.type = "text";
-      input.setAttribute("inputmode", "decimal");
-      input.setAttribute("aria-label", ex.name + " weight in pounds");
-      input.setAttribute("autocomplete", "off");
-      var saved = data.weights[wk];
-      if (saved != null && saved !== "") {
-        input.value = saved;
-      } else {
-        var prior = priorWeight(week, day.id, ex.id);
-        if (prior != null) { input.value = prior; input.classList.add("prefill"); }
+      // weight and reps boxes, each prefilled from the last week you logged this exercise
+      function numBox(mapName, label, unit, mode) {
+        var map = data[mapName];
+        var wrap = el("label", "num-wrap");
+        var input = el("input", "num");
+        input.type = "text";
+        input.setAttribute("inputmode", mode);
+        input.setAttribute("aria-label", ex.name + " " + label);
+        input.setAttribute("autocomplete", "off");
+        var saved = map[wk];
+        if (saved != null && saved !== "") input.value = saved;
+        else {
+          var prior = priorValue(map, week, day.id, ex.id);
+          if (prior != null) { input.value = prior; input.classList.add("prefill"); }
+        }
+        input.addEventListener("focus", function () { input.select(); });
+        input.addEventListener("input", function () {
+          var v = input.value.replace(mode === "numeric" ? /[^0-9]/g : /[^0-9.]/g, "");
+          if (v !== input.value) input.value = v;
+          if (v === "") delete map[wk]; else map[wk] = v;
+          input.classList.remove("prefill");
+          save();
+        });
+        wrap.appendChild(input);
+        wrap.appendChild(el("span", "num-unit", unit));
+        return { wrap: wrap, input: input, map: map };
       }
-      input.addEventListener("focus", function () { input.select(); });
-      input.addEventListener("input", function () {
-        var v = input.value.replace(/[^0-9.]/g, "");
-        if (v !== input.value) input.value = v;
-        if (v === "") delete data.weights[wk]; else data.weights[wk] = v;
-        input.classList.remove("prefill");
-        save();
-      });
-      row.appendChild(input);
+      var wBox = numBox("weights", "weight in pounds", "lb", "decimal");
+      var rBox = numBox("reps", "reps", "reps", "numeric");
+      var inputs = el("div", "nums");
+      inputs.appendChild(wBox.wrap);
+      inputs.appendChild(rBox.wrap);
+      row.appendChild(inputs);
 
       var cb = checkbox(!!data.checks[ck], "Done: " + ex.name, function (on) {
         if (on) {
           data.checks[ck] = true;
-          if ((data.weights[wk] == null || data.weights[wk] === "") && input.value !== "") {
-            data.weights[wk] = input.value;
-            input.classList.remove("prefill");
-          }
+          [wBox, rBox].forEach(function (b) {
+            if ((b.map[wk] == null || b.map[wk] === "") && b.input.value !== "") {
+              b.map[wk] = b.input.value;
+              b.input.classList.remove("prefill");
+            }
+          });
         } else delete data.checks[ck];
         row.classList.toggle("done", on);
         save(); updateProgress();
@@ -353,6 +369,7 @@
         data = d;
         data.settings = data.settings || {};
         data.settings.fourthPeriods = data.settings.fourthPeriods || [];
+        data.reps = data.reps || {};
         save();
         fourthToggle.checked = fourthToggleState();
         render();

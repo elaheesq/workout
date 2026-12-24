@@ -1,5 +1,5 @@
 // Bump this version whenever any file changes so phones pick up the update.
-const CACHE = "workout-v1";
+const CACHE = "workout-v2";
 const FILES = ["./", "index.html", "styles.css", "plan.js", "app.js", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
